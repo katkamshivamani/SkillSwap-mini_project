@@ -1,4 +1,71 @@
 document.addEventListener("DOMContentLoaded", () => {
+    // Cursor-sensor dynamic background glow
+    const dynamicBg = document.querySelector(".dynamic-bg");
+    const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (dynamicBg && !prefersReduced) {
+        let targetX = window.innerWidth * 0.5;
+        let targetY = window.innerHeight * 0.35;
+        let currentX = targetX;
+        let currentY = targetY;
+        let rafPending = false;
+
+        const updateGlow = () => {
+            currentX += (targetX - currentX) * 0.18;
+            currentY += (targetY - currentY) * 0.18;
+
+            const xRatio = Math.max(0, Math.min(1, currentX / Math.max(1, window.innerWidth)));
+            const yRatio = Math.max(0, Math.min(1, currentY / Math.max(1, window.innerHeight)));
+            // Cursor X/Y dynamically shifts complementary hues across violet -> cyan -> emerald -> rose
+            const hue1 = Math.round(160 + xRatio * 140 + yRatio * 60) % 360;
+            const hue2 = (hue1 + 65) % 360;
+            const hue3 = (hue1 + 155) % 360;
+
+            const root = document.documentElement;
+            root.style.setProperty("--mx", `${currentX.toFixed(1)}px`);
+            root.style.setProperty("--my", `${currentY.toFixed(1)}px`);
+            root.style.setProperty("--hue1", String(hue1));
+            root.style.setProperty("--hue2", String(hue2));
+            root.style.setProperty("--hue3", String(hue3));
+
+            if (Math.abs(targetX - currentX) > 0.5 || Math.abs(targetY - currentY) > 0.5) {
+                requestAnimationFrame(updateGlow);
+            } else {
+                rafPending = false;
+            }
+        };
+
+        window.addEventListener(
+            "pointermove",
+            (e) => {
+                targetX = e.clientX;
+                targetY = e.clientY;
+                if (!rafPending) {
+                    rafPending = true;
+                    requestAnimationFrame(updateGlow);
+                }
+            },
+            { passive: true }
+        );
+    }
+
+    // Tactile click ripple for all buttons
+    if (!prefersReduced) {
+        document.addEventListener("click", (e) => {
+            const btn = e.target.closest(".btn");
+            if (!btn) return;
+            const rect = btn.getBoundingClientRect();
+            const size = Math.max(rect.width, rect.height);
+            const ripple = document.createElement("span");
+            ripple.className = "btn-ripple";
+            ripple.style.width = `${size}px`;
+            ripple.style.height = `${size}px`;
+            ripple.style.left = `${e.clientX - rect.left - size / 2}px`;
+            ripple.style.top = `${e.clientY - rect.top - size / 2}px`;
+            btn.appendChild(ripple);
+            ripple.addEventListener("animationend", () => ripple.remove());
+        });
+    }
+
     // Mobile navigation drawer
     const navToggle = document.getElementById("nav-toggle");
     const navLinks = document.getElementById("nav-links");
