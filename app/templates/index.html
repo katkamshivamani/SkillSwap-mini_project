@@ -1,0 +1,294 @@
+{% extends "base.html" %}
+{% block title %}SkillSwap Campus — Your Skills. Their Knowledge. Everyone Grows.{% endblock %}
+{% block navbar_class %}navbar-dark{% endblock %}
+{% block main_wrap_class %}{% endblock %}
+
+{% block full_bleed_top %}
+<section class="landing-hero">
+    <div class="container hero-grid" style="position:relative; z-index:2;">
+        <div>
+            <span class="eyebrow eyebrow-dark">
+                <span class="pulse-dot" aria-hidden="true"></span>
+                Campus Peer-to-Peer Skill Exchange
+            </span>
+            <h1 class="hero-title">
+                Your Skills. Their Knowledge. <span class="accent">Everyone Grows.</span>
+            </h1>
+            <p class="hero-subtitle">
+                Discover talented students, exchange practical skills, showcase your certifications, and turn your campus into a community of endless learning opportunities.
+            </p>
+            <div class="hero-actions">
+                {% if current_user %}
+                    <a href="{{ url_for('main.dashboard') }}" class="btn btn-cyan btn-lg">Go to Dashboard</a>
+                    <a href="{{ url_for('skills.discover') }}" class="btn btn-ghost-dark btn-lg">Discover Skills</a>
+                {% else %}
+                    <a href="{{ url_for('auth.register') }}" class="btn btn-cyan btn-lg">Get Started Free</a>
+                    <a href="{{ url_for('auth.login') }}" class="btn btn-ghost-dark btn-lg">Log in</a>
+                    <a href="#how-it-works" class="btn btn-ghost-dark btn-lg">How It Works</a>
+                {% endif %}
+            </div>
+        </div>
+
+        <aside class="hero-preview" aria-label="Illustrative skill exchange preview">
+            <div class="row-between" style="margin-bottom:0.65rem;">
+                <span class="small" style="color:var(--cyan); font-weight:700; letter-spacing:0.06em; text-transform:uppercase;">
+                    Illustrative Match Preview
+                </span>
+                <span class="badge" style="background:rgba(66,217,232,0.16); color:var(--cyan); border:1px solid rgba(66,217,232,0.32);">
+                    Two-Way Reciprocal Fit
+                </span>
+            </div>
+
+            <div class="preview-pair">
+                <div class="preview-student">
+                    <div class="row-start" style="margin-bottom:0.55rem;">
+                        <span class="avatar" aria-hidden="true">AS</span>
+                        <div>
+                            <div style="font-weight:700; font-size:0.92rem;">Student A</div>
+                            <div class="small" style="color:rgba(255,255,255,0.62);">Computer Science</div>
+                        </div>
+                    </div>
+                    <div class="small" style="color:#6EE7B7; font-weight:700; letter-spacing:0.04em;">YOU CAN TEACH</div>
+                    <div style="font-weight:700; font-size:0.95rem; margin-bottom:0.45rem;">Python Programming</div>
+                    <div class="small" style="color:#C4B5FD; font-weight:700; letter-spacing:0.04em;">YOU WANT</div>
+                    <div style="font-weight:600; font-size:0.92rem;">UI/UX Design</div>
+                </div>
+
+                <div class="preview-connector" aria-hidden="true">&#8644;</div>
+
+                <div class="preview-student">
+                    <div class="row-start" style="margin-bottom:0.55rem;">
+                        <span class="avatar" aria-hidden="true">MN</span>
+                        <div>
+                            <div style="font-weight:700; font-size:0.92rem;">Student B</div>
+                            <div class="small" style="color:rgba(255,255,255,0.62);">Interaction Design</div>
+                        </div>
+                    </div>
+                    <div class="small" style="color:#6EE7B7; font-weight:700; letter-spacing:0.04em;">CAN TEACH</div>
+                    <div style="font-weight:700; font-size:0.95rem; margin-bottom:0.45rem;">UI/UX Design</div>
+                    <div class="small" style="color:#C4B5FD; font-weight:700; letter-spacing:0.04em;">WANTS</div>
+                    <div style="font-weight:600; font-size:0.92rem;">Python Programming</div>
+                </div>
+            </div>
+
+            <div style="background:rgba(16,19,41,0.62); border-left:3px solid var(--cyan); padding:0.75rem 0.9rem; border-radius:0 10px 10px 0; font-size:0.85rem; color:rgba(255,255,255,0.88);">
+                <strong style="color:var(--cyan);">Why this match?</strong>
+                Student A offers Python that Student B wants to learn, and Student B offers UI/UX Design that Student A wants to learn.
+            </div>
+        </aside>
+    </div>
+</section>
+
+<section style="background:var(--surface); border-bottom:1px solid var(--border); padding:1.65rem 0;">
+    <div class="container grid-3">
+        <div class="row-start">
+            <span class="cat-icon emerald" style="margin-bottom:0;" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+            </span>
+            <div>
+                <strong class="small">Learn from peers</strong>
+                <div class="muted small">Gain practical skills directly from classmates on campus.</div>
+            </div>
+        </div>
+        <div class="row-start">
+            <span class="cat-icon" style="margin-bottom:0;" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+            </span>
+            <div>
+                <strong class="small">Share what you know</strong>
+                <div class="muted small">Reinforce your own mastery by mentoring fellow students.</div>
+            </div>
+        </div>
+        <div class="row-start">
+            <span class="cat-icon cyan" style="margin-bottom:0;" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            </span>
+            <div>
+                <strong class="small">Build campus trust</strong>
+                <div class="muted small">Showcase credentials and earn peer ratings after exchanges.</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section id="how-it-works" class="landing-section">
+    <div class="container">
+        <div class="section-head">
+            <span class="eyebrow">How SkillSwap Works</span>
+            <h2>From profile to peer session in four clear steps</h2>
+            <p class="muted">A structured workflow designed for real campus collaboration.</p>
+        </div>
+
+        <div class="grid-4">
+            <article class="card card-interactive">
+                <span class="step-num">1</span>
+                <h3 style="margin:0 0 0.4rem; font-size:1.08rem;">Create your profile</h3>
+                <p class="muted small" style="margin:0;">List skills you can teach with proficiency levels, separately from skills you want to learn.</p>
+            </article>
+            <article class="card card-interactive">
+                <span class="step-num">2</span>
+                <h3 style="margin:0 0 0.4rem; font-size:1.08rem;">Discover reciprocal matches</h3>
+                <p class="muted small" style="margin:0;">Our NLP similarity engine compares both directions and explains why each peer fits.</p>
+            </article>
+            <article class="card card-interactive">
+                <span class="step-num">3</span>
+                <h3 style="margin:0 0 0.4rem; font-size:1.08rem;">Request &amp; coordinate</h3>
+                <p class="muted small" style="margin:0;">Send exchange requests, accept invitations, and coordinate study sessions securely.</p>
+            </article>
+            <article class="card card-interactive">
+                <span class="step-num">4</span>
+                <h3 style="margin:0 0 0.4rem; font-size:1.08rem;">Complete &amp; rate</h3>
+                <p class="muted small" style="margin:0;">Mark exchanges completed and leave verified peer feedback to grow your reputation.</p>
+            </article>
+        </div>
+    </div>
+</section>
+
+<section id="discover-skills" class="landing-section" style="background:var(--surface); border-top:1px solid var(--border); border-bottom:1px solid var(--border);">
+    <div class="container">
+        <div class="section-head">
+            <span class="eyebrow">Explore Skill Categories</span>
+            <h2>Practical skills students exchange across departments</h2>
+            <p class="muted">Example skill categories supported by canonical alias normalization (so <strong>ML</strong>, <strong>JS</strong>, or <strong>Web Dev</strong> match cleanly).</p>
+        </div>
+
+        <div class="grid-3">
+            <article class="card card-interactive">
+                <div class="cat-icon emerald" aria-hidden="true">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+                </div>
+                <h3 style="margin:0 0 0.65rem; font-size:1.1rem;">Programming</h3>
+                <div class="pill-list">
+                    <span class="badge badge-offered">Python</span>
+                    <span class="badge badge-offered">Web Development</span>
+                    <span class="badge badge-offered">JavaScript</span>
+                    <span class="badge badge-offered">Flask</span>
+                </div>
+            </article>
+            <article class="card card-interactive">
+                <div class="cat-icon" aria-hidden="true">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg>
+                </div>
+                <h3 style="margin:0 0 0.65rem; font-size:1.1rem;">Design</h3>
+                <div class="pill-list">
+                    <span class="badge badge-wanted">UI/UX Design</span>
+                    <span class="badge badge-wanted">Graphic Design</span>
+                    <span class="badge badge-wanted">Figma</span>
+                </div>
+            </article>
+            <article class="card card-interactive">
+                <div class="cat-icon cyan" aria-hidden="true">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
+                </div>
+                <h3 style="margin:0 0 0.65rem; font-size:1.1rem;">Data &amp; AI</h3>
+                <div class="pill-list">
+                    <span class="badge badge-primary">Machine Learning</span>
+                    <span class="badge badge-primary">Data Science</span>
+                    <span class="badge badge-primary">SQL &amp; Databases</span>
+                </div>
+            </article>
+            <article class="card card-interactive">
+                <div class="cat-icon emerald" aria-hidden="true">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                </div>
+                <h3 style="margin:0 0 0.65rem; font-size:1.1rem;">Communication</h3>
+                <div class="pill-list">
+                    <span class="badge badge-offered">Public Speaking</span>
+                    <span class="badge badge-offered">Presentation Skills</span>
+                    <span class="badge badge-offered">Technical Writing</span>
+                </div>
+            </article>
+            <article class="card card-interactive">
+                <div class="cat-icon" aria-hidden="true">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg>
+                </div>
+                <h3 style="margin:0 0 0.65rem; font-size:1.1rem;">Creative Skills</h3>
+                <div class="pill-list">
+                    <span class="badge badge-wanted">Video Editing</span>
+                    <span class="badge badge-wanted">Visual Storytelling</span>
+                    <span class="badge badge-wanted">Content Creation</span>
+                </div>
+            </article>
+            <article class="card card-interactive">
+                <div class="cat-icon cyan" aria-hidden="true">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+                </div>
+                <h3 style="margin:0 0 0.65rem; font-size:1.1rem;">Academic Skills</h3>
+                <div class="pill-list">
+                    <span class="badge badge-primary">DSA</span>
+                    <span class="badge badge-primary">Excel &amp; Spreadsheets</span>
+                    <span class="badge badge-primary">Git &amp; GitHub</span>
+                </div>
+            </article>
+        </div>
+    </div>
+</section>
+
+<section id="ai-matching" class="landing-section-dark">
+    <div class="container hero-grid">
+        <div>
+            <span class="eyebrow eyebrow-dark">Explainable AI Matching</span>
+            <h2 style="font-size:2.15rem; font-weight:800; letter-spacing:-0.025em; margin:0 0 0.85rem;">
+                Built for reciprocal compatibility, not guesswork
+            </h2>
+            <p style="color:rgba(255,255,255,0.8); margin:0 0 1.4rem;">
+                SkillSwap Campus normalizes skill aliases and uses Scikit-learn TF-IDF vectorization with cosine similarity to evaluate both directions of an exchange—prioritizing peers where both students benefit.
+            </p>
+            {% if current_user %}
+                <a href="{{ url_for('matching.my_matches') }}" class="btn btn-cyan">View My Matches</a>
+            {% else %}
+                <a href="{{ url_for('auth.register') }}" class="btn btn-cyan">Create Your Skill Profile</a>
+            {% endif %}
+        </div>
+
+        <div class="card-dark card" style="padding:1.75rem;">
+            <div class="stack">
+                <div>
+                    <div class="small" style="color:var(--cyan); font-weight:700;">DIRECTION 1 &middot; YOU CAN TEACH</div>
+                    <div style="font-size:1.05rem; font-weight:700;">Your Offered Skills &rarr; Peer's Wanted Skills</div>
+                </div>
+                <div>
+                    <div class="small" style="color:#C4B5FD; font-weight:700;">DIRECTION 2 &middot; YOU CAN LEARN</div>
+                    <div style="font-size:1.05rem; font-weight:700;">Peer's Offered Skills &rarr; Your Wanted Skills</div>
+                </div>
+                <div style="border-top:1px solid rgba(255,255,255,0.14); padding-top:0.9rem; color:rgba(255,255,255,0.8); font-size:0.9rem;">
+                    True two-way matches rank above one-way matches and display a plain-language compatibility explanation.
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="landing-section">
+    <div class="container">
+        <div class="grid-2" style="align-items:center;">
+            <div>
+                <span class="eyebrow">Credibility &amp; Community</span>
+                <h2 style="font-size:1.95rem; font-weight:800; margin:0 0 0.65rem;">Showcase credentials and earn peer trust</h2>
+                <p class="muted" style="margin:0 0 1rem;">
+                    Students can attach certifications, hackathon awards, and course completions to their profiles, while verified exchange ratings come strictly from completed peer sessions.
+                </p>
+                <div class="pill-list">
+                    <span class="badge badge-primary">Achievements &amp; Certifications</span>
+                    <span class="badge badge-offered">Completed-Exchange Ratings</span>
+                </div>
+            </div>
+            <div class="card card-dark" style="padding:2.1rem;">
+                <h3 style="margin-top:0; font-size:1.4rem;">Ready to swap skills on campus?</h3>
+                <p style="color:rgba(255,255,255,0.8); margin-bottom:1.35rem;">
+                    Join with your college email, list what you can teach and want to learn, and connect with compatible classmates today.
+                </p>
+                <div class="hero-actions">
+                    {% if current_user %}
+                        <a href="{{ url_for('main.dashboard') }}" class="btn btn-cyan">Open Dashboard</a>
+                        <a href="{{ url_for('profile.my_profile') }}" class="btn btn-ghost-dark">My Profile</a>
+                    {% else %}
+                        <a href="{{ url_for('auth.register') }}" class="btn btn-cyan">Get Started Free</a>
+                        <a href="{{ url_for('auth.login') }}" class="btn btn-ghost-dark">Log in</a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

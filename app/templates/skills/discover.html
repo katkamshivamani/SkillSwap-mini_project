@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+{% block title %}Discover Skills — SkillSwap Campus{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <span class="eyebrow">Campus Skill Marketplace</span>
+    <h1>Discover Skills &amp; Peers</h1>
+    <p class="muted" style="margin:0;">Search by skill name, abbreviation (like ML, JS, or DSA), department, or learning goal.</p>
+</div>
+
+<form method="get" class="card" style="margin-bottom: 1.5rem;">
+    <div class="grid-3" style="align-items:end;">
+        <div class="form-group" style="margin-bottom:0;">
+            <label for="q">Search Skills or Students</label>
+            <input id="q" name="q" type="search" value="{{ query }}" placeholder="e.g. Python, Web Dev, UI/UX...">
+        </div>
+        <div class="form-group" style="margin-bottom:0;">
+            <label for="type">Skill Direction</label>
+            <select id="type" name="type">
+                <option value="all" {% if skill_type == 'all' %}selected{% endif %}>All profiles</option>
+                <option value="offered" {% if skill_type == 'offered' %}selected{% endif %}>Offering this skill</option>
+                <option value="wanted" {% if skill_type == 'wanted' %}selected{% endif %}>Wanting to learn this skill</option>
+            </select>
+        </div>
+        <div class="hero-actions">
+            <button type="submit" class="btn btn-primary">Search</button>
+            {% if query or skill_type != 'all' %}
+                <a href="{{ url_for('skills.discover') }}" class="btn btn-secondary">Reset</a>
+            {% endif %}
+        </div>
+    </div>
+</form>
+
+<p class="muted small" style="margin-bottom: 1rem;">
+    Showing {{ students|length }} of {{ total_count }} student{{ 's' if total_count != 1 else '' }}
+</p>
+
+{% if students %}
+    <div class="grid-3">
+        {% for item in students %}
+            <article class="card card-interactive match-card">
+                <div class="stack" style="gap:0.75rem;">
+                    <div class="row-start">
+                        <span class="avatar avatar-lg" aria-hidden="true">{{ item.user.name | initials }}</span>
+                        <div>
+                            <h3 style="margin:0; font-size:1.05rem;">
+                                <a href="{{ url_for('profile.view_profile', user_id=item.user.id) }}" style="color:var(--text);">{{ item.user.name }}</a>
+                            </h3>
+                            <div class="muted small">{{ item.user.department or "Campus Student" }}</div>
+                        </div>
+                    </div>
+
+                    {% if item.user.bio %}
+                        <p class="small muted" style="margin:0;">{{ item.user.bio[:115] }}{% if item.user.bio|length > 115 %}...{% endif %}</p>
+                    {% endif %}
+
+                    {% if item.offered %}
+                        <div>
+                            <div class="exchange-kicker teach" style="margin-bottom:0.3rem;">Skills Offered</div>
+                            <div class="pill-list">
+                                {% for s in item.offered[:4] %}
+                                    <span class="badge badge-offered">{{ s.canonical_name }} &middot; {{ s.proficiency }}</span>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    {% endif %}
+
+                    {% if item.wanted %}
+                        <div>
+                            <div class="exchange-kicker learn" style="margin-bottom:0.3rem;">Skills Wanted</div>
+                            <div class="pill-list">
+                                {% for s in item.wanted[:4] %}
+                                    <span class="badge badge-wanted">{{ s.canonical_name }}</span>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    {% endif %}
+                </div>
+
+                <div class="row-between" style="padding-top:0.75rem; border-top:1px solid var(--border);">
+                    <a href="{{ url_for('profile.view_profile', user_id=item.user.id) }}" class="btn btn-secondary btn-sm">View Profile</a>
+                    <a href="{{ url_for('matching.match_detail', user_id=item.user.id) }}" class="btn btn-primary btn-sm">Match &amp; Request</a>
+                </div>
+            </article>
+        {% endfor %}
+    </div>
+
+    {% if total_pages > 1 %}
+        <nav class="pagination" aria-label="Search pagination">
+            {% if page > 1 %}
+                <a class="btn btn-secondary btn-sm" href="{{ url_for('skills.discover', q=query, type=skill_type, page=page-1) }}">Previous</a>
+            {% endif %}
+            <span class="small muted">Page {{ page }} of {{ total_pages }}</span>
+            {% if page < total_pages %}
+                <a class="btn btn-secondary btn-sm" href="{{ url_for('skills.discover', q=query, type=skill_type, page=page+1) }}">Next</a>
+            {% endif %}
+        </nav>
+    {% endif %}
+{% else %}
+    <div class="empty-state">
+        <h2 style="margin-top:0;">No matching students found</h2>
+        <p class="muted">Try a broader keyword (like Python, Design, or ML) or reset your filters.</p>
+        <a href="{{ url_for('skills.discover') }}" class="btn btn-secondary">Reset Search</a>
+    </div>
+{% endif %}
+{% endblock %}

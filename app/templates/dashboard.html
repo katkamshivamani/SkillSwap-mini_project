@@ -1,0 +1,127 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — SkillSwap Campus{% endblock %}
+
+{% block content %}
+<div class="page-header row-between">
+    <div>
+        <span class="eyebrow">Student Workspace</span>
+        <h1>Welcome back, {{ current_user.name }}</h1>
+        <p class="muted" style="margin:0;">
+            Explore new learning opportunities, track your exchanges, and connect with compatible peers.
+        </p>
+    </div>
+    <div class="hero-actions">
+        <a href="{{ url_for('profile.edit_profile') }}" class="btn btn-secondary">Edit Profile &amp; Skills</a>
+        <a href="{{ url_for('skills.discover') }}" class="btn btn-primary">Discover Skills</a>
+    </div>
+</div>
+
+<section class="grid-4" style="margin-bottom: 1.75rem;" aria-label="Account summary statistics">
+    <article class="card stat-card">
+        <span class="stat-label">Skills Offered</span>
+        <span class="stat-value">{{ offered_skills|length }}</span>
+        <span class="stat-hint">Topics you can teach</span>
+    </article>
+    <article class="card stat-card">
+        <span class="stat-label">Skills Wanted</span>
+        <span class="stat-value">{{ wanted_skills|length }}</span>
+        <span class="stat-hint">Topics you want to learn</span>
+    </article>
+    <article class="card stat-card">
+        <span class="stat-label">Potential Matches</span>
+        <span class="stat-value">{{ potential_matches_count }}</span>
+        <span class="stat-hint">Ranked by TF-IDF similarity</span>
+    </article>
+    <article class="card stat-card">
+        <span class="stat-label">Active Exchanges</span>
+        <span class="stat-value">{{ accepted_count }}</span>
+        <span class="stat-hint">{{ pending_received_count }} incoming &middot; {{ completed_count }} completed</span>
+    </article>
+</section>
+
+{% if pending_reviews %}
+<section class="card" style="margin-bottom: 1.75rem; border-left: 4px solid var(--violet); background: var(--lavender);">
+    <div class="row-between">
+        <div>
+            <strong style="color:var(--indigo);">Feedback Pending for Completed Session{{ 's' if pending_reviews|length != 1 else '' }}</strong>
+            <p class="small muted" style="margin:0.15rem 0 0;">
+                Share a rating and review for your completed skill exchange{{ 's' if pending_reviews|length != 1 else '' }}.
+            </p>
+        </div>
+        <div class="hero-actions">
+            {% for r in pending_reviews[:2] %}
+                {% set partner = r.receiver_name if current_user.id == r.sender_id else r.sender_name %}
+                <a href="{{ url_for('requests.request_detail', request_id=r.id) }}" class="btn btn-primary btn-sm">
+                    Review {{ partner }}
+                </a>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<section class="grid-2" style="margin-bottom: 2rem;">
+    <div class="card">
+        <div class="row-between" style="margin-bottom: 0.75rem;">
+            <h2 style="margin:0; font-size:1.1rem;">Your Offered Skills</h2>
+            <a href="{{ url_for('profile.edit_profile') }}" class="small">Manage</a>
+        </div>
+        {% if offered_skills %}
+            <div class="pill-list">
+                {% for s in offered_skills %}
+                    <span class="badge badge-offered">{{ s.canonical_name }} &middot; {{ s.proficiency }}</span>
+                {% endfor %}
+            </div>
+        {% else %}
+            <p class="muted small" style="margin:0;">No offered skills yet. <a href="{{ url_for('profile.edit_profile') }}">Add what you can teach</a>.</p>
+        {% endif %}
+    </div>
+
+    <div class="card">
+        <div class="row-between" style="margin-bottom: 0.75rem;">
+            <h2 style="margin:0; font-size:1.1rem;">Your Wanted Skills</h2>
+            <a href="{{ url_for('profile.edit_profile') }}" class="small">Manage</a>
+        </div>
+        {% if wanted_skills %}
+            <div class="pill-list">
+                {% for s in wanted_skills %}
+                    <span class="badge badge-wanted">{{ s.canonical_name }}</span>
+                {% endfor %}
+            </div>
+        {% else %}
+            <p class="muted small" style="margin:0;">No wanted skills yet. <a href="{{ url_for('profile.edit_profile') }}">Add what you want to learn</a>.</p>
+        {% endif %}
+    </div>
+</section>
+
+<section>
+    <div class="row-between" style="margin-bottom: 1.1rem;">
+        <div>
+            <h2 style="margin:0; font-size:1.4rem;">Recommended Matches</h2>
+            <p class="muted small" style="margin:0.15rem 0 0;">Reciprocal peer recommendations from the matching engine</p>
+        </div>
+        {% if potential_matches_count > 6 %}
+            <a href="{{ url_for('matching.my_matches') }}" class="btn btn-secondary btn-sm">View all {{ potential_matches_count }} matches</a>
+        {% endif %}
+    </div>
+
+    {% if matches %}
+        <div class="grid-3">
+            {% for m in matches %}
+                {% include "partials/_match_card.html" %}
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="empty-state">
+            <h3 style="margin-top:0;">No matches yet</h3>
+            <p class="muted">
+                Add both offered and wanted skills to your profile, or browse students on Discover Skills.
+            </p>
+            <div class="hero-actions" style="justify-content:center;">
+                <a href="{{ url_for('profile.edit_profile') }}" class="btn btn-primary">Update My Skills</a>
+                <a href="{{ url_for('skills.discover') }}" class="btn btn-secondary">Discover Skills</a>
+            </div>
+        </div>
+    {% endif %}
+</section>
+{% endblock %}

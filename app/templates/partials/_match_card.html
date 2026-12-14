@@ -1,0 +1,66 @@
+<article class="card card-interactive match-card">
+    <div class="stack" style="gap:0.85rem;">
+        <div class="row-between">
+            <div class="row-start">
+                <span class="avatar avatar-lg" aria-hidden="true">{{ m.candidate.name | initials }}</span>
+                <div>
+                    <h3 style="margin:0; font-size:1.05rem;">
+                        <a href="{{ url_for('profile.view_profile', user_id=m.candidate.user_id) }}" style="color:var(--text);">
+                            {{ m.candidate.name }}
+                        </a>
+                    </h3>
+                    <div class="muted small">{{ m.candidate.department or "Campus Student" }}</div>
+                </div>
+            </div>
+            <span class="score-pill {% if not m.is_reciprocal %}one-way{% endif %}">
+                {{ m.score_percent }}% {% if m.is_reciprocal %}Reciprocal{% else %}One-way{% endif %}
+            </span>
+        </div>
+
+        <div class="exchange-motif">
+            <div class="exchange-side">
+                <span class="exchange-kicker teach">You can teach</span>
+                <span class="exchange-skill">
+                    {% if m.a_to_b_matches %}
+                        {{ m.a_to_b_matches[0].wanted_skill.canonical_name }}
+                    {% else %}
+                        &mdash;
+                    {% endif %}
+                </span>
+            </div>
+            <div class="exchange-arrow" aria-hidden="true">&#8644;</div>
+            <div class="exchange-side">
+                <span class="exchange-kicker learn">You can learn</span>
+                <span class="exchange-skill">
+                    {% if m.b_to_a_matches %}
+                        {{ m.b_to_a_matches[0].offered_skill.canonical_name }}
+                    {% else %}
+                        &mdash;
+                    {% endif %}
+                </span>
+            </div>
+        </div>
+
+        <div class="why-match-box">
+            <span class="why-match-title">Why this match?</span>
+            <span>{{ m.explanation }}</span>
+        </div>
+
+        <div class="pill-list">
+            {% for s in m.candidate.offered_skills[:3] %}
+                <span class="badge badge-offered">Offers: {{ s.canonical_name }}</span>
+            {% endfor %}
+            {% for s in m.candidate.wanted_skills[:2] %}
+                <span class="badge badge-wanted">Wants: {{ s.canonical_name }}</span>
+            {% endfor %}
+        </div>
+    </div>
+
+    <div class="row-between" style="padding-top:0.75rem; border-top:1px solid var(--border); gap:0.45rem;">
+        <a href="{{ url_for('profile.view_profile', user_id=m.candidate.user_id) }}" class="btn btn-secondary btn-sm">View Profile</a>
+        <div class="hero-actions" style="gap:0.4rem;">
+            <a href="{{ url_for('matching.match_chat', user_id=m.candidate.user_id) }}" class="btn btn-secondary btn-sm">Chat</a>
+            <a href="{{ url_for('matching.match_detail', user_id=m.candidate.user_id) }}" class="btn btn-primary btn-sm">Request</a>
+        </div>
+    </div>
+</article>

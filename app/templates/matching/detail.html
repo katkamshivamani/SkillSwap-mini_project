@@ -1,0 +1,128 @@
+{% extends "base.html" %}
+{% block title %}Match with {{ candidate.name }} — SkillSwap Campus{% endblock %}
+
+{% block content %}
+<div class="card card-dark" style="margin-bottom: 1.5rem;">
+    <div class="row-between">
+        <div class="row-start">
+            <span class="avatar avatar-xl" aria-hidden="true">{{ candidate.name | initials }}</span>
+            <div>
+                <span class="eyebrow eyebrow-dark">Compatibility Breakdown</span>
+                <h1 style="margin:0 0 0.2rem; font-size:1.7rem;">{{ candidate.name }}</h1>
+                <p style="margin:0; color:rgba(255,255,255,0.75);">
+                    {{ candidate.department or "Campus Student" }}
+                    {% if rating_summary.count > 0 %}
+                        &middot; Rating: <strong>{{ rating_summary.avg_rating }}/5</strong> ({{ rating_summary.count }})
+                    {% endif %}
+                </p>
+            </div>
+        </div>
+        <div style="text-align:right;">
+            <div style="font-size:2rem; font-weight:800; color:var(--cyan); line-height:1;">{{ score_percent }}%</div>
+            <div class="small" style="color:rgba(255,255,255,0.78);">
+                {% if is_reciprocal %}Reciprocal Match{% else %}One-way Match{% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="grid-2" style="margin-bottom: 1.5rem;">
+    <section class="card">
+        <span class="exchange-kicker teach">Direction 1 &middot; You Can Teach</span>
+        <div class="row-between" style="margin-top:0.25rem;">
+            <h2 style="margin:0; font-size:1.15rem;">You &rarr; {{ candidate.name }}</h2>
+            <span class="badge badge-offered">{{ a_to_b_percent }}%</span>
+        </div>
+        <div class="progress-track" aria-hidden="true">
+            <div class="progress-fill" style="width: {{ a_to_b_percent }}%;"></div>
+        </div>
+        {% if a_to_b_matches %}
+            <ul style="padding-left:1.2rem; margin:1rem 0 0;">
+                {% for pair in a_to_b_matches %}
+                    <li style="margin-bottom:0.35rem;">
+                        Your <strong>{{ pair.offered_skill.canonical_name }}</strong> aligns with their wanted skill
+                        <strong>{{ pair.wanted_skill.canonical_name }}</strong>
+                        <span class="muted small">({{ "Exact canonical match" if pair.is_exact_canonical else "TF-IDF text similarity" }})</span>
+                    </li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <p class="muted small" style="margin:1rem 0 0;">No direct overlap from your offered skills to their wanted skills yet.</p>
+        {% endif %}
+    </section>
+
+    <section class="card">
+        <span class="exchange-kicker learn">Direction 2 &middot; You Can Learn</span>
+        <div class="row-between" style="margin-top:0.25rem;">
+            <h2 style="margin:0; font-size:1.15rem;">{{ candidate.name }} &rarr; You</h2>
+            <span class="badge badge-wanted">{{ b_to_a_percent }}%</span>
+        </div>
+        <div class="progress-track" aria-hidden="true">
+            <div class="progress-fill" style="width: {{ b_to_a_percent }}%;"></div>
+        </div>
+        {% if b_to_a_matches %}
+            <ul style="padding-left:1.2rem; margin:1rem 0 0;">
+                {% for pair in b_to_a_matches %}
+                    <li style="margin-bottom:0.35rem;">
+                        Their <strong>{{ pair.offered_skill.canonical_name }}</strong> aligns with your wanted skill
+                        <strong>{{ pair.wanted_skill.canonical_name }}</strong>
+                        <span class="muted small">({{ "Exact canonical match" if pair.is_exact_canonical else "TF-IDF text similarity" }})</span>
+                    </li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <p class="muted small" style="margin:1rem 0 0;">No direct overlap from their offered skills to your wanted skills yet.</p>
+        {% endif %}
+    </section>
+</div>
+
+<section class="card">
+    <h2 style="margin-top:0; font-size:1.25rem;">Send a Skill-Exchange Request</h2>
+    {% if my_offered and their_offered %}
+        <form method="post" action="{{ url_for('requests.send_request') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input type="hidden" name="receiver_id" value="{{ candidate.id }}">
+
+            <div class="grid-2">
+                <div class="form-group">
+                    <label for="offered_skill_id">Skill You Will Teach</label>
+                    <select id="offered_skill_id" name="offered_skill_id" required>
+                        {% for s in my_offered %}
+                            <option value="{{ s.skill_id }}" {% if s.skill_id == default_offered_id %}selected{% endif %}>
+                                {{ s.canonical_name }} ({{ s.proficiency }})
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="wanted_skill_id">Skill You Want to Learn</label>
+                    <select id="wanted_skill_id" name="wanted_skill_id" required>
+                        {% for s in their_offered %}
+                            <option value="{{ s.skill_id }}" {% if s.skill_id == default_wanted_id %}selected{% endif %}>
+                                {{ s.canonical_name }} ({{ s.proficiency }})
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="message">Introduction &amp; Preferred Timing (optional)</label>
+                <textarea id="message" name="message" maxlength="500" placeholder="Hi! I'd love to exchange sessions this week..."></textarea>
+            </div>
+            <div class="row-between">
+                <div class="hero-actions">
+                    <a href="{{ url_for('profile.view_profile', user_id=candidate.id) }}" class="btn btn-secondary">View Full Profile</a>
+                    <a href="{{ url_for('matching.match_chat', user_id=candidate.id) }}" class="btn btn-secondary">Chat with {{ candidate.name.split()[0] }}</a>
+                </div>
+                <button type="submit" class="btn btn-primary">Send Exchange Request</button>
+            </div>
+        </form>
+    {% else %}
+        <p class="muted">
+            Both you and {{ candidate.name }} need at least one offered skill listed before sending an exchange request.
+            {% if not my_offered %}<a href="{{ url_for('profile.edit_profile') }}">Add an offered skill</a>.{% endif %}
+        </p>
+    {% endif %}
+</section>
+{% endblock %}

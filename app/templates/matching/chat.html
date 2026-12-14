@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% block title %}Chat with {{ candidate.name }} — SkillSwap Campus{% endblock %}
+
+{% block content %}
+<div class="page-header row-between">
+    <div class="row-start">
+        <span class="avatar avatar-lg" aria-hidden="true">{{ candidate.name | initials }}</span>
+        <div>
+            <span class="eyebrow">Match Discussion</span>
+            <h1 style="margin:0; font-size:1.55rem;">Chat with {{ candidate.name }}</h1>
+            <p class="muted small" style="margin:0;">{{ candidate.department or "Campus Student" }}</p>
+        </div>
+    </div>
+    <div class="hero-actions">
+        <a href="{{ url_for('matching.my_matches') }}" class="btn btn-secondary btn-sm">Back to My Matches</a>
+        <a href="{{ url_for('matching.match_detail', user_id=candidate.id) }}" class="btn btn-primary btn-sm">Send Exchange Request</a>
+    </div>
+</div>
+
+<div class="grid-2" style="grid-template-columns: 1fr 1.6fr; align-items:start;">
+    <aside class="card">
+        <div class="row-between" style="margin-bottom:0.75rem;">
+            <strong style="font-size:1rem;">Skill Match Summary</strong>
+            {% if score_percent > 0 %}
+                <span class="score-pill {% if not is_reciprocal %}one-way{% endif %}">
+                    {{ score_percent }}% {% if is_reciprocal %}Reciprocal{% else %}One-way{% endif %}
+                </span>
+            {% endif %}
+        </div>
+
+        <div class="exchange-motif" style="margin-bottom:0.85rem;">
+            <div class="exchange-side">
+                <span class="exchange-kicker teach">You can teach</span>
+                <span class="exchange-skill">
+                    {{ a_to_b_matches[0].wanted_skill.canonical_name if a_to_b_matches else "—" }}
+                </span>
+            </div>
+            <div class="exchange-arrow" aria-hidden="true">&#8644;</div>
+            <div class="exchange-side">
+                <span class="exchange-kicker learn">You can learn</span>
+                <span class="exchange-skill">
+                    {{ b_to_a_matches[0].offered_skill.canonical_name if b_to_a_matches else "—" }}
+                </span>
+            </div>
+        </div>
+
+        <p class="muted small" style="margin:0 0 1rem;">
+            Discuss what you want to cover, share availability, or agree on a campus spot before sending an official exchange request.
+        </p>
+
+        <a href="{{ url_for('profile.view_profile', user_id=candidate.id) }}" class="btn btn-secondary btn-sm" style="width:100%;">
+            View {{ candidate.name }}'s Profile
+        </a>
+    </aside>
+
+    <section class="card">
+        <div class="row-between" style="margin-bottom:0.5rem;">
+            <h2 style="margin:0; font-size:1.15rem;">Direct Match Chat</h2>
+            <span class="badge badge-primary">Live Sync</span>
+        </div>
+
+        <div id="chat-thread" class="chat-thread" data-poll-url="{{ url_for('matching.match_chat_json', user_id=candidate.id) }}">
+            {% if messages %}
+                {% for msg in messages %}
+                    <div class="chat-msg {% if msg.sender_id == current_user.id %}mine{% endif %}">
+                        <div class="chat-meta">
+                            <strong>{{ msg.sender_name }}</strong>
+                            <span>{{ msg.created_at }}</span>
+                        </div>
+                        <div>{{ msg.body }}</div>
+                    </div>
+                {% endfor %}
+            {% else %}
+                <p class="muted small" style="margin:auto;">No messages yet. Say hello to {{ candidate.name }} regarding your skill match!</p>
+            {% endif %}
+        </div>
+
+        <form id="chat-form" method="post" action="{{ url_for('matching.match_chat', user_id=candidate.id) }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <div class="form-group" style="margin-bottom:0.65rem;">
+                <label for="body">Message</label>
+                <textarea id="body" name="body" required maxlength="1000" style="min-height:72px;" placeholder="Hi {{ candidate.name.split()[0] }}! Would you like to swap sessions this week?"></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary btn-sm" data-no-loading="true">Send Message</button>
+        </form>
+    </section>
+</div>
+{% endblock %}

@@ -1,0 +1,267 @@
+{% extends "base.html" %}
+{% block title %}Exchange #{{ req.id }} — SkillSwap Campus{% endblock %}
+
+{% block content %}
+{% set partner_name = req.receiver_name if current_user.id == req.sender_id else req.sender_name %}
+
+<div class="page-header row-between">
+    <div>
+        <span class="eyebrow">Skill Exchange</span>
+        <h1>Exchange Details</h1>
+        <p class="muted" style="margin:0;">
+            {{ req.sender_name }} (teaches <strong>{{ req.offered_skill_name }}</strong>)
+            &harr;
+            {{ req.receiver_name }} (teaches <strong>{{ req.wanted_skill_name }}</strong>)
+        </p>
+    </div>
+    <span class="badge {% if req.status == 'completed' %}badge-primary{% elif req.status == 'accepted' %}badge-offered{% elif req.status == 'pending' %}badge-warning{% elif req.status == 'declined' %}badge-danger{% else %}badge-muted{% endif %}">
+        Status: {{ req.status|capitalize }}
+    </span>
+</div>
+
+<section class="card" style="margin-bottom: 1.5rem;">
+    <h2 style="margin-top:0; font-size:1.15rem;">Request Summary</h2>
+    {% if req.message %}
+        <p><strong>Initial note:</strong> {{ req.message }}</p>
+    {% else %}
+        <p class="muted small">No initial message provided.</p>
+    {% endif %}
+
+    {% if req.status == 'pending' %}
+        <div class="hero-actions">
+            {% if current_user.id == req.receiver_id %}
+                <form method="post" action="{{ url_for('requests.change_status', request_id=req.id) }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <input type="hidden" name="status" value="accepted">
+                    <button type="submit" class="btn btn-success">Accept Exchange</button>
+                </form>
+                <form method="post" action="{{ url_for('requests.change_status', request_id=req.id) }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <input type="hidden" name="status" value="declined">
+                    <button type="submit" class="btn btn-danger">Decline</button>
+                </form>
+            {% elif current_user.id == req.sender_id %}
+                <form method="post" action="{{ url_for('requests.change_status', request_id=req.id) }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <input type="hidden" name="status" value="cancelled">
+                    <button type="submit" class="btn btn-secondary">Cancel Request</button>
+                </form>
+            {% endif %}
+        </div>
+    {% elif req.status == 'accepted' %}
+        <div class="row-between" style="padding-top:0.75rem; border-top:1px solid var(--border);">
+            <span class="muted small">Finished your skill-exchange session? Mark it completed to unlock peer feedback.</span>
+            <form method="post" action="{{ url_for('requests.change_status', request_id=req.id) }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <input type="hidden" name="status" value="completed">
+                <button type="submit" class="btn btn-primary btn-sm">Mark Exchange as Completed</button>
+            </form>
+        </div>
+    {% endif %}
+</section>
+
+{% if req.status in ('accepted', 'completed') %}
+<div class="grid-2" style="margin-bottom: 1.5rem;">
+    <section class="card">
+        <div class="row-between" style="margin-bottom:0.35rem;">
+            <h2 style="margin:0; font-size:1.15rem;">Session Chat</h2>
+            <span class="badge badge-primary">Live Sync</span>
+        </div>
+        <p class="muted small" style="margin:0 0 0.85rem;">Chat with {{ partner_name }} to align on topics and meetup details.</p>
+
+        <div id="chat-thread" class="chat-thread" data-poll-url="{{ url_for('requests.messages_json', request_id=req.id) }}">
+            {% if messages %}
+                {% for msg in messages %}
+                    <div class="chat-msg {% if msg.sender_id == current_user.id %}mine{% endif %}">
+                        <div class="chat-meta">
+                            <strong>{{ msg.sender_name }}</strong>
+                            <span>{{ msg.created_at }}</span>
+                        </div>
+                        <div>{{ msg.body }}</div>
+                    </div>
+                {% endfor %}
+            {% else %}
+                <p class="muted small" style="margin:auto;">No messages yet. Say hello to agree on a meetup spot!</p>
+            {% endif %}
+        </div>
+
+        <form id="chat-form" method="post" action="{{ url_for('requests.post_message', request_id=req.id) }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <div class="form-group" style="margin-bottom:0.65rem;">
+                <label for="body">Message</label>
+                <textarea id="body" name="body" required maxlength="1000" style="min-height:70px;" placeholder="e.g. Let's meet at Central Library Room 2B at 4 PM!"></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary btn-sm" data-no-loading="true">Send Message</button>
+        </form>
+    </section>
+
+    <section class="card">
+        <div class="row-between" style="margin-bottom:0.35rem;">
+            <h2 style="margin:0; font-size:1.15rem;">Campus Meetup Point</h2>
+            {% if meetup and meetup.sender_confirmed and meetup.receiver_confirmed %}
+                <span class="badge badge-offered">Confirmed by Both</span>
+            {% elif meetup %}
+                <span class="badge badge-warning">Pending Confirmation</span>
+            {% endif %}
+        </div>
+        <p class="muted small" style="margin:0 0 0.85rem;">Lock in one shared campus spot and time so you both show up at the right place.</p>
+
+        {% if meetup %}
+            {% set i_am_sender = current_user.id == req.sender_id %}
+            {% set i_confirmed = meetup.sender_confirmed if i_am_sender else meetup.receiver_confirmed %}
+            {% set both_confirmed = meetup.sender_confirmed and meetup.receiver_confirmed %}
+            <div class="meetup-banner {% if both_confirmed %}confirmed{% endif %}">
+                <div class="row-between" style="margin-bottom:0.35rem;">
+                    <strong>{{ meetup.location }}</strong>
+                    <span class="small muted">{{ meetup.meeting_time }}</span>
+                </div>
+                {% if meetup.notes %}
+                    <p class="small muted" style="margin:0 0 0.5rem;">{{ meetup.notes }}</p>
+                {% endif %}
+                <div class="pill-list" style="margin-bottom:0.65rem;">
+                    <span class="badge {% if meetup.sender_confirmed %}badge-offered{% else %}badge-muted{% endif %}">
+                        {{ req.sender_name.split()[0] }}: {{ "Confirmed" if meetup.sender_confirmed else "Pending" }}
+                    </span>
+                    <span class="badge {% if meetup.receiver_confirmed %}badge-offered{% else %}badge-muted{% endif %}">
+                        {{ req.receiver_name.split()[0] }}: {{ "Confirmed" if meetup.receiver_confirmed else "Pending" }}
+                    </span>
+                </div>
+                {% if req.status == 'accepted' and not i_confirmed %}
+                    <form method="post" action="{{ url_for('requests.confirm_meetup', request_id=req.id) }}">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <button type="submit" class="btn btn-success btn-sm">Confirm Meetup Point</button>
+                    </form>
+                {% endif %}
+            </div>
+        {% endif %}
+
+        {% if req.status == 'accepted' %}
+            <form method="post" action="{{ url_for('requests.propose_meetup', request_id=req.id) }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <div class="form-group" style="margin-bottom:0.65rem;">
+                    <label>Quick Campus Spots</label>
+                    <div class="quick-tags" style="margin-bottom:0.25rem;">
+                        <button type="button" class="quick-tag meetup-spot-chip" data-spot="Central Library - Study Room 2B">Central Library</button>
+                        <button type="button" class="quick-tag meetup-spot-chip" data-spot="CS Block Atrium">CS Block Atrium</button>
+                        <button type="button" class="quick-tag meetup-spot-chip" data-spot="Student Union Cafe">Student Union Cafe</button>
+                        <button type="button" class="quick-tag meetup-spot-chip" data-spot="Innovation Lab">Innovation Lab</button>
+                        <button type="button" class="quick-tag meetup-spot-chip" data-spot="Online (Google Meet / Zoom)">Online / Meet</button>
+                    </div>
+                </div>
+                <div class="grid-2">
+                    <div class="form-group">
+                        <label for="meetup-location">Meetup Location</label>
+                        <input id="meetup-location" name="location" type="text" required maxlength="120"
+                               value="{{ meetup.location if meetup else '' }}"
+                               placeholder="e.g. Central Library Room 2B">
+                    </div>
+                    <div class="form-group">
+                        <label for="meeting_time">Date &amp; Time</label>
+                        <input id="meeting_time" name="meeting_time" type="datetime-local" required
+                               value="{{ meetup.meeting_time if meetup else '' }}">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="meetup-notes">Landmark / Prep Notes (optional)</label>
+                    <input id="meetup-notes" name="notes" type="text" maxlength="300"
+                           value="{{ meetup.notes if meetup else '' }}"
+                           placeholder="e.g. Bring laptop; near the 2nd floor stairs">
+                </div>
+                <button type="submit" class="btn btn-secondary btn-sm">
+                    {{ "Update Meetup Proposal" if meetup else "Propose Meetup Point" }}
+                </button>
+            </form>
+        {% endif %}
+    </section>
+</div>
+
+<section class="card">
+    <h2 style="margin-top:0; font-size:1.15rem;">Exchange Feedback</h2>
+
+        {% if req.status == 'accepted' %}
+            <div class="empty-state" style="padding:1.5rem 1rem;">
+                <p class="muted small" style="margin:0;">
+                    Feedback becomes available once this exchange is marked <strong>Completed</strong>.
+                </p>
+            </div>
+        {% else %}
+            <div class="pill-list" style="margin-bottom:0.85rem;">
+                <span class="badge {% if existing_feedback %}badge-offered{% else %}badge-muted{% endif %}">
+                    Your review: {{ "Submitted" if existing_feedback else "Not submitted" }}
+                </span>
+                <span class="badge {% if partner_feedback %}badge-offered{% else %}badge-muted{% endif %}">
+                    {{ partner_name }}'s review: {{ "Available" if partner_feedback else "Pending" }}
+                </span>
+            </div>
+
+            {% if existing_feedback %}
+                <p class="small">
+                    You reviewed <strong>{{ partner_name }}</strong>:
+                    <span class="badge badge-primary">{{ existing_feedback.rating }}/5</span>
+                </p>
+                {% if existing_feedback.comment %}
+                    <p class="muted small">"{{ existing_feedback.comment }}"</p>
+                {% endif %}
+            {% else %}
+                <p class="muted small">
+                    Reviewing <strong>{{ partner_name }}</strong> for {{ req.offered_skill_name }} &harr; {{ req.wanted_skill_name }}
+                </p>
+                <form method="post" action="{{ url_for('feedback.submit_feedback', request_id=req.id) }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <input type="hidden" id="rating-value" name="rating" value="5">
+
+                    <div class="form-group">
+                        <label id="star-picker-label">Your Rating</label>
+                        <div style="display:flex; align-items:center; flex-wrap:wrap; gap:0.25rem;">
+                            <div id="star-picker" class="star-picker" role="radiogroup" aria-labelledby="star-picker-label">
+                                {% for val in range(1, 6) %}
+                                    <button type="button" class="star-btn active" data-value="{{ val }}" role="radio" aria-checked="{{ 'true' if val == 5 else 'false' }}" aria-label="{{ val }} star{{ 's' if val > 1 else '' }}">
+                                        <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                                            <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+                                        </svg>
+                                    </button>
+                                {% endfor %}
+                            </div>
+                            <span id="star-mood" class="star-mood">Outstanding!</span>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Session Highlights (optional — click to add)</label>
+                        <div class="quick-tags">
+                            <button type="button" class="quick-tag" data-phrase="Clear explanations">Clear explanations</button>
+                            <button type="button" class="quick-tag" data-phrase="Patient mentor">Patient mentor</button>
+                            <button type="button" class="quick-tag" data-phrase="Great hands-on examples">Great hands-on examples</button>
+                            <button type="button" class="quick-tag" data-phrase="Well prepared">Well prepared</button>
+                            <button type="button" class="quick-tag" data-phrase="Fun and engaging session">Fun and engaging session</button>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <div class="row-between">
+                            <label for="comment">Feedback Comment (optional)</label>
+                            <span id="comment-char-count" class="muted small">0 / 600</span>
+                        </div>
+                        <textarea id="comment" name="comment" maxlength="600" placeholder="Share what you learned or what made the session helpful..."></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-sm">Submit Feedback</button>
+                </form>
+            {% endif %}
+
+            {% if all_feedback %}
+                <hr style="border:none; border-top:1px solid var(--border); margin: 1.25rem 0;">
+                <h3 style="font-size:1rem; margin-top:0;">Submitted Reviews</h3>
+                <div class="stack">
+                    {% for fb in all_feedback %}
+                        <div class="small">
+                            <strong>{{ fb.reviewer_name }}</strong> rated <strong>{{ fb.reviewee_name }}</strong>:
+                            <span class="badge badge-primary">{{ fb.rating }}/5</span>
+                            {% if fb.comment %}<div class="muted" style="margin-top:0.2rem;">{{ fb.comment }}</div>{% endif %}
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endif %}
+</section>
+{% endif %}
+{% endblock %}

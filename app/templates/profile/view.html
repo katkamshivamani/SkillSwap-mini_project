@@ -1,0 +1,243 @@
+{% extends "base.html" %}
+{% block title %}{{ student.name }} — SkillSwap Campus{% endblock %}
+
+{% block content %}
+<div class="card card-dark" style="margin-bottom: 1.5rem;">
+    <div class="row-between">
+        <div class="row-start">
+            <span class="avatar avatar-xl" aria-hidden="true">{{ student.name | initials }}</span>
+            <div>
+                <h1 style="margin:0 0 0.25rem; font-size:1.75rem;">{{ student.name }}</h1>
+                <p style="margin:0; color:rgba(255,255,255,0.78);">
+                    {{ student.department or "Department not listed" }}
+                    {% if rating_summary.count > 0 %}
+                        &middot; <strong style="color:var(--cyan);">{{ rating_summary.avg_rating }}/5</strong> ({{ rating_summary.count }} review{{ 's' if rating_summary.count != 1 else '' }})
+                    {% endif %}
+                </p>
+            </div>
+        </div>
+        <div>
+            {% if is_owner %}
+                <a href="{{ url_for('profile.edit_profile') }}" class="btn btn-cyan">Edit Profile &amp; Skills</a>
+            {% else %}
+                <a href="{{ url_for('matching.match_detail', user_id=student.id) }}" class="btn btn-cyan">Check Match &amp; Request</a>
+            {% endif %}
+        </div>
+    </div>
+    {% if student.bio %}
+        <p style="margin:1.1rem 0 0; color:rgba(255,255,255,0.88); max-width:760px;">{{ student.bio }}</p>
+    {% endif %}
+</div>
+
+<div class="grid-2" style="margin-bottom: 1.5rem;">
+    <section class="card">
+        <span class="exchange-kicker teach">Can Teach</span>
+        <h2 style="margin:0.2rem 0 1rem; font-size:1.2rem;">Skills Offered</h2>
+        {% if offered_skills %}
+            <div class="stack">
+                {% for s in offered_skills %}
+                    <div style="padding-bottom:0.75rem; border-bottom:1px solid var(--border);">
+                        <div class="row-between">
+                            <strong>{{ s.canonical_name }}</strong>
+                            <span class="badge badge-offered">{{ s.proficiency }}</span>
+                        </div>
+                        {% if s.name|lower != s.canonical_name|lower %}
+                            <div class="muted small">Listed as: {{ s.name }}</div>
+                        {% endif %}
+                        {% if s.description %}
+                            <p class="muted small" style="margin:0.3rem 0 0;">{{ s.description }}</p>
+                        {% endif %}
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <p class="muted small">No offered skills listed yet.</p>
+        {% endif %}
+    </section>
+
+    <section class="card">
+        <span class="exchange-kicker learn">Wants to Learn</span>
+        <h2 style="margin:0.2rem 0 1rem; font-size:1.2rem;">Skills Wanted</h2>
+        {% if wanted_skills %}
+            <div class="stack">
+                {% for s in wanted_skills %}
+                    <div style="padding-bottom:0.75rem; border-bottom:1px solid var(--border);">
+                        <div class="row-between">
+                            <strong>{{ s.canonical_name }}</strong>
+                            <span class="badge badge-wanted">Learning Goal</span>
+                        </div>
+                        {% if s.name|lower != s.canonical_name|lower %}
+                            <div class="muted small">Listed as: {{ s.name }}</div>
+                        {% endif %}
+                        {% if s.description %}
+                            <p class="muted small" style="margin:0.3rem 0 0;">{{ s.description }}</p>
+                        {% endif %}
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <p class="muted small">No wanted skills listed yet.</p>
+        {% endif %}
+    </section>
+</div>
+
+<section id="achievements" class="card" style="margin-bottom: 1.5rem;">
+    <div class="row-between" style="margin-bottom: 1rem;">
+        <div>
+            <span class="eyebrow">Credentials &amp; Milestones</span>
+            <h2 style="margin:0; font-size:1.25rem;">Achievements &amp; Certifications</h2>
+        </div>
+        {% if is_owner %}
+            <a href="{{ url_for('achievements.add_achievement') }}" class="btn btn-primary btn-sm">Add Achievement</a>
+        {% endif %}
+    </div>
+
+    {% if achievements %}
+        <div class="grid-2">
+            {% for ach in achievements %}
+                <article class="card card-interactive" style="padding:1.2rem; display:flex; flex-direction:column; justify-content:space-between; gap:0.85rem;">
+                    <div>
+                        <div class="row-between" style="margin-bottom:0.45rem; align-items:flex-start;">
+                            <span class="badge badge-primary">{{ ach.type }}</span>
+                            {% if ach.issue_date %}
+                                <span class="muted small">{{ ach.issue_date }}</span>
+                            {% endif %}
+                        </div>
+
+                        <h3 style="margin:0 0 0.25rem; font-size:1.05rem;">{{ ach.title }}</h3>
+
+                        {% if ach.issuing_organization %}
+                            <div class="muted small" style="font-weight:600; margin-bottom:0.35rem;">
+                                {{ ach.issuing_organization }}
+                            </div>
+                        {% endif %}
+
+                        {% if ach.description %}
+                            <p class="small muted" style="margin:0.4rem 0 0.6rem;">{{ ach.description }}</p>
+                        {% endif %}
+
+                        <div class="pill-list" style="margin-top:0.5rem;">
+                            {% if ach.credential_id %}
+                                <span class="badge badge-muted">ID: {{ ach.credential_id }}</span>
+                            {% endif %}
+                            {% if ach.credential_url %}
+                                <span class="badge badge-muted">Credential link provided</span>
+                            {% endif %}
+                            {% if ach.file_path %}
+                                <span class="badge badge-muted">Certificate attached</span>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="row-between" style="padding-top:0.65rem; border-top:1px solid var(--border);">
+                        <div class="hero-actions" style="gap:0.45rem;">
+                            {% if ach.credential_url %}
+                                <a href="{{ ach.credential_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm">View Credential</a>
+                            {% endif %}
+                            {% if ach.file_path %}
+                                <a href="{{ url_for('achievements.view_certificate', achievement_id=ach.id) }}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm">View Certificate</a>
+                            {% endif %}
+                        </div>
+
+                        {% if is_owner %}
+                            <div class="hero-actions" style="gap:0.4rem;">
+                                <a href="{{ url_for('achievements.edit_achievement', achievement_id=ach.id) }}" class="btn btn-secondary btn-sm">Edit</a>
+                                <form method="post" action="{{ url_for('achievements.remove_achievement', achievement_id=ach.id) }}" style="display:inline;">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                    <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                                </form>
+                            </div>
+                        {% endif %}
+                    </div>
+                </article>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="empty-state" style="padding:2rem 1rem;">
+            <p class="muted" style="margin:0 0 0.75rem;">No achievements added yet.</p>
+            {% if is_owner %}
+                <a href="{{ url_for('achievements.add_achievement') }}" class="btn btn-primary btn-sm">Add Achievement</a>
+            {% endif %}
+        </div>
+    {% endif %}
+</section>
+
+<section class="card">
+    <div class="row-between" style="margin-bottom: 1rem;">
+        <div>
+            <span class="eyebrow">Exchange Reputation</span>
+            <h2 style="margin:0; font-size:1.25rem;">Peer Feedback &amp; Ratings</h2>
+        </div>
+    </div>
+
+    {% if rating_summary.count > 0 %}
+        <div class="rating-overview">
+            <div class="rating-big">
+                <div class="rating-big-num">{{ rating_summary.avg_rating }}</div>
+                <div class="star-display" style="margin:0.35rem 0 0.2rem;" aria-label="{{ rating_summary.avg_rating }} out of 5 stars">
+                    {% for s in range(1, 6) %}
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" class="{{ '' if s <= (rating_summary.avg_rating|round(0, 'floor')) else 'empty-star' }}" aria-hidden="true">
+                            <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+                        </svg>
+                    {% endfor %}
+                </div>
+                <div class="muted small">{{ rating_summary.count }} review{{ 's' if rating_summary.count != 1 else '' }}</div>
+            </div>
+
+            <div class="rating-bars" aria-label="Rating distribution">
+                {% for row in rating_breakdown %}
+                    <div class="rating-bar-row">
+                        <span>{{ row.star }}&#9733;</span>
+                        <div class="rating-bar-track">
+                            <div class="rating-bar-fill" style="width: {{ row.percent }}%;"></div>
+                        </div>
+                        <span style="text-align:right;">{{ row.count }}</span>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+    {% endif %}
+
+    {% if feedback_list %}
+        <div class="stack">
+            {% for fb in feedback_list %}
+                <article style="padding:1rem 1.1rem; border:1px solid var(--border); border-radius:var(--radius-sm);">
+                    <div class="row-between">
+                        <div class="row-start">
+                            <span class="avatar" aria-hidden="true">{{ fb.reviewer_name | initials }}</span>
+                            <div>
+                                <strong>{{ fb.reviewer_name }}</strong>
+                                <div class="muted small">{{ fb.created_at[:10] if fb.created_at else '' }} &middot; {{ fb.offered_skill_name }} &harr; {{ fb.wanted_skill_name }}</div>
+                            </div>
+                        </div>
+                        <div class="hero-actions" style="gap:0.5rem; align-items:center;">
+                            <span class="star-display" aria-label="{{ fb.rating }} out of 5 stars">
+                                {% for s in range(1, 6) %}
+                                    <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" class="{{ '' if s <= fb.rating else 'empty-star' }}" aria-hidden="true">
+                                        <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+                                    </svg>
+                                {% endfor %}
+                            </span>
+                            {% if fb.is_flagged %}
+                                <span class="badge badge-warning">Flagged</span>
+                            {% elif current_user.id != fb.reviewer_id %}
+                                <form method="post" action="{{ url_for('feedback.report_feedback', feedback_id=fb.id) }}" style="display:inline;">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                    <button type="submit" class="btn btn-secondary btn-sm">Report</button>
+                                </form>
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% if fb.comment %}
+                        <p style="margin:0.6rem 0 0;" class="small">{{ fb.comment }}</p>
+                    {% endif %}
+                </article>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="empty-state" style="padding:1.75rem 1rem;">
+            <p class="muted" style="margin:0;">No peer reviews yet. Reviews appear here after completed skill exchanges.</p>
+        </div>
+    {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}My Matches — SkillSwap Campus{% endblock %}
+
+{% block content %}
+<div class="page-header row-between">
+    <div>
+        <span class="eyebrow">AI Reciprocal Matching</span>
+        <h1>My Skill Matches</h1>
+        <p class="muted" style="margin:0;">
+            {{ matches|length }} compatible peer{{ 's' if matches|length != 1 else '' }} found
+            ({{ reciprocal_count }} two-way reciprocal).
+        </p>
+    </div>
+    <a href="{{ url_for('profile.edit_profile') }}" class="btn btn-secondary">Refine My Skills</a>
+</div>
+
+{% if matches %}
+    <div class="grid-3">
+        {% for m in matches %}
+            {% include "partials/_match_card.html" %}
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="empty-state">
+        <h2 style="margin-top:0;">No matches found yet</h2>
+        <p class="muted">Add offered and wanted skills to your profile so the matching engine can find reciprocal peers.</p>
+        <a href="{{ url_for('profile.edit_profile') }}" class="btn btn-primary">Add Skills Now</a>
+    </div>
+{% endif %}
+{% endblock %}

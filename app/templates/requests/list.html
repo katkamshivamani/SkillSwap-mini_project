@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+{% block title %}Exchange Requests — SkillSwap Campus{% endblock %}
+
+{% block content %}
+<div class="page-header row-between">
+    <div>
+        <span class="eyebrow">Skill Exchanges</span>
+        <h1>Exchange Requests</h1>
+        <p class="muted" style="margin:0;">Manage incoming invitations, sent requests, and accepted exchanges.</p>
+    </div>
+    <a href="{{ url_for('skills.discover') }}" class="btn btn-primary">Discover Peers</a>
+</div>
+
+<div class="grid-2">
+    <section class="card">
+        <h2 style="margin-top:0; font-size:1.2rem;">Incoming Requests</h2>
+        {% if received_requests %}
+            <div class="stack">
+                {% for req in received_requests %}
+                    <div style="padding:0.95rem; border:1px solid var(--border); border-radius:var(--radius-sm);">
+                        <div class="row-between" style="margin-bottom:0.45rem;">
+                            <div class="row-start">
+                                <span class="avatar" aria-hidden="true">{{ req.sender_name | initials }}</span>
+                                <strong>{{ req.sender_name }}</strong>
+                            </div>
+                            <span class="badge {% if req.status == 'completed' %}badge-primary{% elif req.status == 'accepted' %}badge-offered{% elif req.status == 'pending' %}badge-warning{% elif req.status == 'declined' %}badge-danger{% else %}badge-muted{% endif %}">
+                                {{ req.status|capitalize }}
+                            </span>
+                        </div>
+                        <p class="small" style="margin:0 0 0.45rem;">
+                            Offers <strong>{{ req.offered_skill_name }}</strong> &harr; Wants <strong>{{ req.wanted_skill_name }}</strong>
+                        </p>
+                        {% if req.message %}
+                            <p class="muted small" style="margin:0 0 0.7rem;">"{{ req.message }}"</p>
+                        {% endif %}
+                        <div class="row-between">
+                            <a href="{{ url_for('requests.request_detail', request_id=req.id) }}" class="btn btn-secondary btn-sm">
+                                {% if req.status == 'completed' %}Leave Feedback{% elif req.status == 'accepted' %}Coordinate / Complete{% else %}Open{% endif %}
+                            </a>
+                            {% if req.status == 'pending' %}
+                                <div class="hero-actions">
+                                    <form method="post" action="{{ url_for('requests.change_status', request_id=req.id) }}" style="display:inline;">
+                                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                        <input type="hidden" name="status" value="accepted">
+                                        <button type="submit" class="btn btn-success btn-sm">Accept</button>
+                                    </form>
+                                    <form method="post" action="{{ url_for('requests.change_status', request_id=req.id) }}" style="display:inline;">
+                                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                        <input type="hidden" name="status" value="declined">
+                                        <button type="submit" class="btn btn-danger btn-sm">Decline</button>
+                                    </form>
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <p class="muted small" style="margin:0;">No incoming requests yet.</p>
+        {% endif %}
+    </section>
+
+    <section class="card">
+        <h2 style="margin-top:0; font-size:1.2rem;">Sent Requests</h2>
+        {% if sent_requests %}
+            <div class="stack">
+                {% for req in sent_requests %}
+                    <div style="padding:0.95rem; border:1px solid var(--border); border-radius:var(--radius-sm);">
+                        <div class="row-between" style="margin-bottom:0.45rem;">
+                            <div class="row-start">
+                                <span class="avatar" aria-hidden="true">{{ req.receiver_name | initials }}</span>
+                                <strong>To {{ req.receiver_name }}</strong>
+                            </div>
+                            <span class="badge {% if req.status == 'completed' %}badge-primary{% elif req.status == 'accepted' %}badge-offered{% elif req.status == 'pending' %}badge-warning{% elif req.status == 'declined' %}badge-danger{% else %}badge-muted{% endif %}">
+                                {{ req.status|capitalize }}
+                            </span>
+                        </div>
+                        <p class="small" style="margin:0 0 0.45rem;">
+                            You offer <strong>{{ req.offered_skill_name }}</strong> &harr; Learn <strong>{{ req.wanted_skill_name }}</strong>
+                        </p>
+                        {% if req.message %}
+                            <p class="muted small" style="margin:0 0 0.7rem;">"{{ req.message }}"</p>
+                        {% endif %}
+                        <div class="row-between">
+                            <a href="{{ url_for('requests.request_detail', request_id=req.id) }}" class="btn btn-secondary btn-sm">
+                                {% if req.status == 'completed' %}Leave Feedback{% elif req.status == 'accepted' %}Coordinate / Complete{% else %}Open{% endif %}
+                            </a>
+                            {% if req.status == 'pending' %}
+                                <form method="post" action="{{ url_for('requests.change_status', request_id=req.id) }}" style="display:inline;">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                    <input type="hidden" name="status" value="cancelled">
+                                    <button type="submit" class="btn btn-secondary btn-sm">Cancel</button>
+                                </form>
+                            {% endif %}
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <p class="muted small" style="margin:0;">You haven't sent any requests yet.</p>
+        {% endif %}
+    </section>
+</div>
+{% endblock %}

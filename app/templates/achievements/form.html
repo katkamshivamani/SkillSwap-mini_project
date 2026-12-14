@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+{% block title %}{{ "Edit Achievement" if mode == "edit" else "Add Achievement" }} — SkillSwap Campus{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width: 680px; margin: 1rem auto;">
+    <span class="eyebrow">Achievements &amp; Certifications</span>
+    <h1 style="margin:0 0 0.3rem; font-size:1.65rem;">
+        {{ "Edit Achievement or Certification" if mode == "edit" else "Add Achievement or Certification" }}
+    </h1>
+    <p class="muted small" style="margin:0 0 1.4rem;">
+        Showcase courses, certifications, hackathon awards, or publications on your SkillSwap profile.
+    </p>
+
+    <form method="post" enctype="multipart/form-data">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        <div class="grid-2">
+            <div class="form-group">
+                <label for="title">Title <span style="color:var(--danger);">*</span></label>
+                <input id="title" name="title" type="text" required minlength="2" maxlength="120"
+                       value="{{ form_data.get('title', '') }}"
+                       placeholder="e.g. Python Programming Certification">
+            </div>
+            <div class="form-group">
+                <label for="type">Category / Type</label>
+                <select id="type" name="type">
+                    {% set selected_type = form_data.get('type', 'Certification') %}
+                    {% for t in achievement_types %}
+                        <option value="{{ t }}" {% if t == selected_type %}selected{% endif %}>{{ t }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+        </div>
+
+        <div class="grid-2">
+            <div class="form-group">
+                <label for="issuing_organization">Issuing Organization (optional)</label>
+                <input id="issuing_organization" name="issuing_organization" type="text" maxlength="120"
+                       value="{{ form_data.get('issuing_organization', '') }}"
+                       placeholder="e.g. Coursera, Google, IEEE, Campus Hackathon">
+            </div>
+            <div class="form-group">
+                <label for="issue_date">Issue Date (optional)</label>
+                <input id="issue_date" name="issue_date" type="month"
+                       value="{{ form_data.get('issue_date', '')[:7] }}">
+            </div>
+        </div>
+
+        <div class="grid-2">
+            <div class="form-group">
+                <label for="credential_id">Credential ID (optional)</label>
+                <input id="credential_id" name="credential_id" type="text" maxlength="100"
+                       value="{{ form_data.get('credential_id', '') }}"
+                       placeholder="e.g. CERT-2026-9042">
+            </div>
+            <div class="form-group">
+                <label for="credential_url">Credential URL (optional)</label>
+                <input id="credential_url" name="credential_url" type="text" maxlength="500"
+                       value="{{ form_data.get('credential_url', '') }}"
+                       placeholder="https://issuer.example.com/verify/...">
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label for="description">Short Description (optional)</label>
+            <textarea id="description" name="description" maxlength="500"
+                      placeholder="Summarize what you built, learned, or achieved...">{{ form_data.get('description', '') }}</textarea>
+        </div>
+
+        <div class="form-group">
+            <label for="certificate_file">Certificate Image or PDF (optional, max 5 MB)</label>
+            <input id="certificate_file" name="certificate_file" type="file"
+                   accept=".pdf,.png,.jpg,.jpeg,.webp,application/pdf,image/png,image/jpeg,image/webp">
+            <span class="muted small">Accepted formats: PDF, PNG, JPG, WEBP. Files are checked by content signature.</span>
+        </div>
+
+        {% if mode == "edit" and achievement and achievement.file_path %}
+            <div class="card" style="background:var(--surface-subtle); padding:0.85rem 1rem; margin-bottom:1rem;">
+                <div class="row-between">
+                    <span class="small">A certificate file is currently attached.</span>
+                    <a href="{{ url_for('achievements.view_certificate', achievement_id=achievement.id) }}" target="_blank" rel="noopener noreferrer" class="small">View current file</a>
+                </div>
+                <label style="display:flex; align-items:center; gap:0.45rem; margin-top:0.5rem; font-weight:500; font-size:0.86rem;">
+                    <input type="checkbox" name="remove_file" value="1">
+                    Remove existing certificate attachment
+                </label>
+            </div>
+        {% endif %}
+
+        <div class="row-between" style="margin-top:1.25rem;">
+            <a href="{{ url_for('profile.my_profile') }}#achievements" class="btn btn-secondary">Cancel</a>
+            <button type="submit" class="btn btn-primary">
+                {{ "Save Changes" if mode == "edit" else "Save Achievement" }}
+            </button>
+        </div>
+    </form>
+</div>
+{% endblock %}
