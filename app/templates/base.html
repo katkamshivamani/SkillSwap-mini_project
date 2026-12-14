@@ -10,6 +10,13 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 </head>
 <body>
+    <div class="dynamic-bg {% block bg_class %}{% endblock %}" aria-hidden="true">
+        <div class="bg-orb bg-orb-1"></div>
+        <div class="bg-orb bg-orb-2"></div>
+        <div class="bg-orb bg-orb-3"></div>
+        <div class="cursor-glow"></div>
+    </div>
+
     <header class="navbar {% block navbar_class %}{% endblock %}">
         <div class="container nav-inner">
             <a class="brand" href="{{ url_for('main.index') }}">
